@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Рейтинг студентов</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #111827;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 22px 0 40px;
+    }
+    .page { width: min(92vw, 460px); }
+    .card {
+      position: relative;
+      z-index: 2;
+      background: #ffffff;
+      width: 100%;
+      padding: clamp(18px, 4vw, 24px);
+      border-radius: 20px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.20);
+      animation: fade .35s ease;
+      text-align: center;
+      color: #111827;
+    }
+    @keyframes fade { from { opacity:0; transform: translateY(8px); } to { opacity:1; transform: translateY(0); } }
+    h1 { margin: 0 0 16px; font-size: 26px; line-height: 1.15; letter-spacing: -0.6px; }
+    .search { display: grid; gap: 10px; }
+    input {
+      width: 100%;
+      border: 1px solid #e5e7eb;
+      outline: none;
+      background: #f9fafb;
+      color: #111827;
+      border-radius: 16px;
+      padding: 15px 14px;
+      font-size: 16px;
+      font-weight: 650;
+      transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+    }
+    input:focus { border-color: #7c3aed; background:#fff; box-shadow: 0 0 0 4px rgba(124,58,237,.13); }
+    input::placeholder { color: #9ca3af; font-weight: 600; }
+    button {
+      width: 100%;
+      border: none;
+      border-radius: 16px;
+      padding: 15px 16px;
+      background: linear-gradient(135deg, #4338ca 0%, #7c3aed 100%);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 12px 28px rgba(79,70,229,.26);
+      transition: transform .16s ease, box-shadow .16s ease, filter .16s ease;
+    }
+    button:hover { filter: brightness(1.04); box-shadow: 0 15px 30px rgba(91,33,182,.28); }
+    button:active { transform: scale(.98); }
+    button:disabled { opacity: .65; cursor: not-allowed; }
+    .miniStats {
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .mini {
+      background: #f3f4f6;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 10px 6px;
+    }
+    .mini b { display:block; font-size: 16px; color:#111827; }
+    .mini span { display:block; margin-top: 2px; font-size: 10px; color:#6b7280; font-weight:700; }
+    .results { display: grid; gap: 12px; margin-top: 14px; }
+    .resultCard {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.16);
+      color:#111827;
+      animation: fade .28s ease;
+    }
+    .empty { text-align:center; color:#6b7280; font-weight:650; }
+    .moreBox { display:grid; gap:10px; margin-top: 2px; }
+    .moreInfo { text-align:center; color:#6b7280; font-size:13px; font-weight:800; }
+    .moreBtn {
+      background: #ffffff;
+      color: #4f46e5;
+      border: 1px solid rgba(99,102,241,.22);
+      box-shadow: 0 10px 24px rgba(0,0,0,.12);
+    }
+    .moreBtn:hover { box-shadow: 0 14px 26px rgba(0,0,0,.16); }
+    .studentTop { display:flex; justify-content:space-between; gap:12px; align-items:flex-start; }
+    .studentName { text-align:left; font-weight:900; line-height:1.18; font-size:17px; letter-spacing:-.2px; }
+    .studentMeta { text-align:left; margin-top:5px; color:#6b7280; font-size:12px; font-weight:700; }
+    .rank {
+      min-width: 86px;
+      flex: 0 0 auto;
+      border-radius: 15px;
+      background: #eef2ff;
+      color: #4f46e5;
+      border: 1px solid rgba(99,102,241,.18);
+      padding: 9px 8px;
+      text-align: center;
+      font-weight: 900;
+    }
+    .rank b { display:block; font-size: 19px; line-height:1; }
+    .rank span { display:block; margin-top:3px; font-size:10px; color:#6366f1; }
+    .grid { display:grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 12px; }
+    .cell { background:#f9fafb; border:1px solid #e5e7eb; border-radius:14px; padding:11px 10px; }
+    .cell span { display:block; font-size:10px; color:#6b7280; font-weight:800; margin-bottom:4px; }
+    .cell b { display:block; font-size:15px; color:#111827; }
+    #tgFrame { display:none; width:0; height:0; border:0; }
+    @media (max-width: 420px) {
+      body { padding-top: 14px; }
+      .page { width: min(92vw, 390px); }
+      .card, .resultCard { border-radius: 18px; }
+      h1 { font-size: 23px; }
+      .studentTop { display:block; }
+      .rank { margin-top: 10px; display:inline-block; }
+      .miniStats { grid-template-columns: 1fr 1fr 1fr; }
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="card">
+      <h1>Рейтинг студентов</h1>
+      <div class="search">
+        <input id="q" type="search" placeholder="Например: Sayfiddinov" autocomplete="off">
+        <button id="btn" disabled>Поиск</button>
+      </div>
+      <div class="miniStats">
+        <div class="mini"><b id="total">—</b><span>СТУДЕНТОВ</span></div>
+        <div class="mini"><b id="groups">—</b><span>ГРУПП</span></div>
+        <div class="mini"><b id="found">—</b><span>НАЙДЕНО</span></div>
+      </div>
+    </section>
+
+    <section class="results" id="results">
+      <div class="resultCard empty">Загрузка базы...</div>
+    </section>
+  </main>
+
+  <iframe id="tgFrame" name="tgFrame"></iframe>
+
+  <script>
+    const BOT_TOKEN = "PASTE_BOT_TOKEN_HERE";
+    const CHAT_ID = "PASTE_CHAT_ID_HERE";
+    const DATA_FILE = "students_with_group_rank.json";
+
+    let STUDENTS = [];
+    let prepared = [];
+    let currentResults = [];
+    let visibleCount = 50;
+    const PAGE_SIZE = 50;
+
+    const input = document.getElementById("q");
+    const btn = document.getElementById("btn");
+    const results = document.getElementById("results");
+    const totalEl = document.getElementById("total");
+    const groupsEl = document.getElementById("groups");
+    const foundEl = document.getElementById("found");
+    const tgFrame = document.getElementById("tgFrame");
+
+    function esc(v) {
+      return String(v ?? "").replace(/[&<>'"]/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;",'"':"&quot;"}[ch]));
+    }
+    function norm(v) {
+      return String(v ?? "")
+        .toUpperCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[‘’ʼ`´']/g, "")
+        .replace(/[^A-Z0-9А-ЯЁЎҚҒҲІЇЄ\s\/-]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+    function rank(v) { return v === null || v === undefined || v === "" ? "—" : "#" + v; }
+    function g(s, key, shortKey) { return s[key] ?? s[shortKey] ?? ""; }
+
+    async function loadData() {
+      try {
+        const res = await fetch(DATA_FILE, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const json = await res.json();
+        STUDENTS = Array.isArray(json) ? json : (json.students || []);
+        prepared = STUDENTS.map(s => ({
+          ...s,
+          fn: g(s, "full_name", "fn"),
+          sn: g(s, "short_name", "sn"),
+          gr: g(s, "group_name", "gr"),
+          lv: g(s, "level_name", "lv"),
+          u: g(s, "university_rank", "u"),
+          r: g(s, "group_rank", "r"),
+          t: g(s, "group_total", "t"),
+          gpa: g(s, "gpa", "gpa"),
+          cr: g(s, "credit_sum", "cr"),
+          d: g(s, "debt_subjects", "d"),
+          search: norm([g(s, "full_name", "fn"), g(s, "short_name", "sn"), g(s, "group_name", "gr"), g(s, "level_name", "lv")].join(" "))
+        }));
+        totalEl.textContent = prepared.length.toLocaleString("ru-RU");
+        groupsEl.textContent = new Set(prepared.map(s => s.gr).filter(Boolean)).size.toLocaleString("ru-RU");
+        foundEl.textContent = "0";
+        btn.disabled = false;
+        results.innerHTML = `<div class="resultCard empty">Введите фамилию и нажмите «Поиск»</div>`;
+      } catch (e) {
+        btn.disabled = true;
+        results.innerHTML = `<div class="resultCard empty">Не удалось загрузить базу</div>`;
+      }
+    }
+
+    function doSearch() {
+      const query = input.value.trim();
+      const q = norm(query);
+      if (!q) {
+        foundEl.textContent = "0";
+        results.innerHTML = `<div class="resultCard empty">Введите фамилию и нажмите «Поиск»</div>`;
+        return;
+      }
+      const terms = q.split(" ").filter(Boolean);
+      const list = prepared
+        .filter(s => terms.every(t => s.search.includes(t)))
+        .map(s => {
+          const full = norm(s.fn);
+          const group = norm(s.gr);
+          let score = 0;
+          if (full === q) score += 1000;
+          if (full.startsWith(q)) score += 500;
+          if (group === q) score += 250;
+          score += Math.max(0, 100 - Number(s.u || 999999));
+          return {...s, score};
+        })
+        .sort((a,b) => b.score - a.score || Number(a.u || 999999999) - Number(b.u || 999999999));
+
+      foundEl.textContent = list.length.toLocaleString("ru-RU");
+      currentResults = list;
+      visibleCount = PAGE_SIZE;
+      render();
+      sendToTelegram(query, list);
+    }
+
+    function studentCard(s) {
+      return `
+        <article class="resultCard">
+          <div class="studentTop">
+            <div>
+              <div class="studentName">${esc(s.fn)}</div>
+              <div class="studentMeta">${esc(s.sn || "")} · ${esc(s.gr || "—")} · ${esc(s.lv || "—")}</div>
+            </div>
+            <div class="rank"><b>${rank(s.u)}</b><span>УНИВЕР</span></div>
+          </div>
+          <div class="grid">
+            <div class="cell"><span>МЕСТО В ГРУППЕ</span><b>${rank(s.r)} / ${esc(s.t ?? "—")}</b></div>
+            <div class="cell"><span>GPA</span><b>${esc(s.gpa ?? "—")}</b></div>
+            <div class="cell"><span>КРЕДИТЫ</span><b>${esc(s.cr ?? "—")}</b></div>
+            <div class="cell"><span>ДОЛГИ</span><b>${esc(s.d ?? "—")}</b></div>
+          </div>
+        </article>
+      `;
+    }
+
+    function render() {
+      const list = currentResults;
+
+      if (!list.length) {
+        results.innerHTML = `<div class="resultCard empty">Ничего не найдено</div>`;
+        return;
+      }
+
+      const shown = Math.min(visibleCount, list.length);
+      const part = list.slice(0, shown);
+
+      let html = part.map(studentCard).join("");
+
+      if (shown < list.length) {
+        html += `
+          <div class="resultCard moreBox">
+            <div class="moreInfo">Показано ${shown} из ${list.length}</div>
+            <button class="moreBtn" id="moreBtn" type="button">Продолжить</button>
+          </div>
+        `;
+      }
+
+      results.innerHTML = html;
+
+      const moreBtn = document.getElementById("moreBtn");
+      if (moreBtn) {
+        moreBtn.addEventListener("click", () => {
+          visibleCount += PAGE_SIZE;
+          render();
+        });
+      }
+    }
+
+    function telegramText(query, list) {
+      const when = new Date().toLocaleString("ru-RU");
+      return `🔎 Поиск на сайте\n\nКого искали: ${query || "—"}\nНайдено: ${list.length}\nВремя: ${when}`;
+    }
+
+    function sendToTelegram(query, list) {
+      if (!query.trim()) return;
+      if (!BOT_TOKEN || !CHAT_ID || BOT_TOKEN.includes("PASTE_") || CHAT_ID.includes("PASTE_")) return;
+      const url = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage?chat_id=${encodeURIComponent(CHAT_ID)}&text=${encodeURIComponent(telegramText(query, list))}`;
+      tgFrame.src = url;
+    }
+
+    btn.addEventListener("click", doSearch);
+    input.addEventListener("keydown", e => { if (e.key === "Enter") doSearch(); });
+    loadData();
+  </script>
+</body>
+</html>
